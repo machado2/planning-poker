@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planning Poker</title>
+  <meta name="description" content="Planning poker para times — gratuito, sem anúncios e sem cadastro. Crie uma sala e compartilhe o código.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <button id="btn-theme" class="icon-btn float-theme" type="button" title="Alternar tema" aria-label="Alternar tema">🌗</button>
+
+  <!-- ===== Tela inicial ===== -->
+  <main id="screen-home" class="screen home" hidden>
+    <div class="home-card">
+      <header class="hero">
+        <div class="hero-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♦</span></div>
+        <h1>Planning Poker</h1>
+        <p>Estimativas em equipe, em tempo real.<br>Sem anúncios, sem cadastro, sem custo.</p>
+      </header>
+
+      <label class="field">
+        <span>Seu nome</span>
+        <input id="inp-name" maxlength="24" autocomplete="nickname" placeholder="ex.: Fábio">
+      </label>
+
+      <form id="form-join" class="join-row">
+        <label class="field grow">
+          <span>Código da sala</span>
+          <input id="inp-code" inputmode="numeric" autocomplete="off" placeholder="ex.: 123 456" maxlength="9">
+        </label>
+        <button class="btn" type="submit" id="btn-join">Entrar</button>
+      </form>
+
+      <button id="btn-rejoin" class="linkish" type="button" hidden>↩ Voltar para a sala <strong id="rejoin-code"></strong></button>
+
+      <div class="divider"><span>ou crie uma sala nova</span></div>
+
+      <form id="form-create" class="create-box">
+        <label class="field">
+          <span>Baralho</span>
+          <select id="sel-deck"></select>
+        </label>
+        <label class="field" id="custom-wrap" hidden>
+          <span>Cartas (separadas por vírgula)</span>
+          <input id="inp-custom" placeholder="ex.: 1, 2, 3, 5, 8" maxlength="200">
+        </label>
+        <button class="btn btn-big" type="submit" id="btn-create">Criar sala</button>
+      </form>
+
+      <footer class="home-foot">Código aberto · os dados da sala vivem só na memória do servidor</footer>
+    </div>
+  </main>
+
+  <!-- ===== Sala ===== -->
+  <main id="screen-room" class="screen room" hidden>
+    <header class="topbar">
+      <div class="brand" title="Planning Poker">🃏<span class="brand-name">Planning Poker</span></div>
+      <button id="btn-code" class="code-chip" type="button" title="Copiar link da sala"></button>
+      <div class="topbar-right">
+        <details class="menu" id="menu-timer">
+          <summary class="icon-btn" title="Timer de votação" aria-label="Timer de votação">⏱</summary>
+          <div class="menu-list">
+            <button type="button" data-seconds="30">30 segundos</button>
+            <button type="button" data-seconds="60">1 minuto</button>
+            <button type="button" data-seconds="120">2 minutos</button>
+            <button type="button" data-seconds="300">5 minutos</button>
+            <button type="button" data-seconds="" id="btn-timer-cancel" hidden>✕ Cancelar timer</button>
+          </div>
+        </details>
+        <button id="btn-panel" class="icon-btn" type="button" title="Menu da sala" aria-label="Menu da sala">☰</button>
+        <button id="btn-leave" class="ghost-btn" type="button">Sair</button>
+      </div>
+    </header>
+
+    <div id="conn-banner" class="conn-banner" hidden>Conexão perdida — reconectando…</div>
+
+    <section class="stage">
+      <div class="topic-row">
+        <input id="inp-topic" maxlength="200" placeholder="O que estamos estimando? ✏️" aria-label="O que estamos estimando?">
+      </div>
+
+      <div class="arena">
+        <div id="players-top" class="players-row" aria-label="Participantes"></div>
+        <div id="table" class="table"><div id="table-content" class="table-content"></div></div>
+        <div id="players-bottom" class="players-row" aria-label="Participantes"></div>
+      </div>
+    </section>
+
+    <footer id="hand-bar" class="hand-bar">
+      <div id="spect-note" class="spect-note" hidden>
+        <span>👁 Você está assistindo sem votar</span>
+        <button id="btn-join-vote" class="btn btn-small" type="button">Participar da votação</button>
+      </div>
+      <div id="hand-wrap">
+        <div class="hand-head">
+          <span id="hand-label" class="hand-label">Escolha sua carta</span>
+          <button id="btn-spectate" class="linkish" type="button">👁 Assistir sem votar</button>
+        </div>
+        <div class="hand-scroll"><div id="hand" class="hand" role="listbox" aria-label="Cartas"></div></div>
+      </div>
+    </footer>
+
+    <div id="panel-backdrop" class="panel-backdrop" hidden></div>
+    <aside id="panel" class="panel" aria-label="Menu da sala">
+      <div class="panel-head">
+        <h2>Sala <span id="panel-code"></span></h2>
+        <button id="btn-panel-close" class="icon-btn" type="button" aria-label="Fechar menu">✕</button>
+      </div>
+      <div id="panel-content" class="panel-content"></div>
+    </aside>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <dialog id="dlg-confirm" class="dlg">
+    <p id="dlg-confirm-text"></p>
+    <div class="dlg-actions">
+      <button id="dlg-confirm-cancel" class="ghost-btn" type="button">Cancelar</button>
+      <button id="dlg-confirm-ok" class="btn btn-danger" type="button">Confirmar</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-name" class="dlg">
+    <form id="form-rename" method="dialog">
+      <label class="field">
+        <span>Seu nome</span>
+        <input id="dlg-name-input" maxlength="24" required>
+      </label>
+      <div class="dlg-actions">
+        <button type="button" id="dlg-name-cancel" class="ghost-btn">Cancelar</button>
+        <button type="submit" class="btn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
