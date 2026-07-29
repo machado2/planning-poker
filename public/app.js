@@ -10,6 +10,7 @@
     { id: 'powers2', name: 'Potências de 2 (1, 2, 4, 8, 16…)' },
     { id: 'custom', name: 'Personalizado…' },
   ];
+  const REPO_URL = 'https://github.com/machado2/planning-poker';
 
   // ===== Helpers =====
   const $ = (sel) => document.querySelector(sel);
@@ -724,6 +725,22 @@
           sec.append(item);
         }
       }
+      c.append(sec);
+    }
+
+    // Sobre
+    {
+      const sec = el('section', 'p-section');
+      sec.append(
+        el('h3', 'p-title', 'Sobre'),
+        el('p', 'p-hint', 'Planning Poker é gratuito e de código aberto.')
+      );
+      const source = el('a', 'source-link', 'Ver código no GitHub ↗');
+      source.href = REPO_URL;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.setAttribute('aria-label', 'Ver código no GitHub (abre em nova aba)');
+      sec.append(source);
       c.append(sec);
     }
   }

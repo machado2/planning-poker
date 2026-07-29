@@ -19,7 +19,10 @@ function createServer() {
   app.get(/^\/\d{4,9}$/, (req, res) => res.sendFile(path.join(pub, 'index.html')));
 
   const server = http.createServer(app);
-  const io = new Server(server, { maxHttpBufferSize: 1e5 });
+  const io = new Server(server, {
+    maxHttpBufferSize: 1e5,
+    perMessageDeflate: false,
+  });
 
   const manager = new RoomManager({ onChange: broadcast });
 
