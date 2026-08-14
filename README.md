@@ -27,9 +27,9 @@ servidor Node.js, sem banco de dados, sem build de frontend.
 Requer Node.js ≥ 18.17.
 
 ```bash
-npm install
-npm start          # http://localhost:3000
-PORT=8080 npm start  # porta customizada
+pnpm install
+pnpm start          # http://localhost:3000
+PORT=8080 pnpm start  # porta customizada
 ```
 
 ### Docker
@@ -64,14 +64,14 @@ location / {
 ## Testes
 
 ```bash
-npm test   # unitários da lógica de sala + integração via socket.io-client
+pnpm test   # unitários da lógica de sala + integração via socket.io-client
 ```
 
 Há também um roteiro visual que simula dois usuários num Chrome headless e
 captura screenshots das telas principais:
 
 ```bash
-npm start &
+pnpm start &
 node scripts/screenshots.js http://localhost:3000 /tmp/pp-shots
 ```
 
